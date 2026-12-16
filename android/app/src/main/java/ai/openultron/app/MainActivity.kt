@@ -47,13 +47,13 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-private val Ink = Color(0xFF07090F)
-private val Panel = Color(0xFF101522)
-private val Panel2 = Color(0xFF151D2C)
-private val Blue = Color(0xFF3478FF)
-private val Cyan = Color(0xFF61C8FF)
-private val Muted = Color(0xFF8B96AA)
-private val White = Color(0xFFF4F7FF)
+private val Ink = Color(0xFF05070B)
+private val Panel = Color(0xFF0B1018)
+private val Panel2 = Color(0xFF101722)
+private val Blue = Color(0xFF3478F6)
+private val Cyan = Color(0xFF8AAFFF)
+private val Muted = Color(0xFF8993A4)
+private val White = Color(0xFFF2F4F8)
 
 class MainActivity : ComponentActivity() {
     private var speaker: TextToSpeech? = null
@@ -102,7 +102,7 @@ private fun UltronApp(onSpeak: (String) -> Unit) {
         primary = Blue, background = Ink, surface = Panel, onSurface = White,
         onBackground = White, secondary = Cyan
     )) {
-        Box(Modifier.fillMaxSize().background(Ink)) {
+        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF080D18), Ink, Color(0xFF07090E))))) {
             Column(Modifier.fillMaxSize()) {
                 if (showSettings) {
                     SettingsScreen(server, { server = it }, { showSettings = false })
@@ -138,7 +138,7 @@ private fun UltronApp(onSpeak: (String) -> Unit) {
                                 }
                             }
                         })
-                        else -> ProfileScreen()
+                        else -> ProfileScreen(onSettings = { showSettings = true })
                     }
                 }
                 if (!showSettings) BottomBar(page, { page = it })
@@ -182,9 +182,9 @@ private fun HomeScreen(projects: List<Project>, onNew: () -> Unit, onProject: ()
             Text("✦", color = Color(0xFFFFC86A), fontSize = 23.sp)
         }
         Spacer(Modifier.height(34.dp))
-        Text("Добрый вечер!", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+        Text("Добрый вечер.", color = White, fontSize = 29.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp)
         Spacer(Modifier.height(5.dp))
-        Text("Готов к новым задачам?", color = Muted, fontSize = 16.sp)
+        Text("Чем займёмся сегодня?", color = Muted, fontSize = 15.sp)
         Spacer(Modifier.height(22.dp))
         Row(
             Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(17.dp))
@@ -197,7 +197,7 @@ private fun HomeScreen(projects: List<Project>, onNew: () -> Unit, onProject: ()
             Text("Новый проект", color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(30.dp))
-        SectionHeading("Ваши проекты", "Все")
+        SectionHeading("Недавние проекты", "Все")
         Spacer(Modifier.height(12.dp))
         projects.take(3).forEach { project ->
             ProjectCard(project, onProject)
@@ -380,14 +380,38 @@ private fun AgentStep(title: String, subtitle: String, active: Boolean) {
 }
 
 @Composable
-private fun ProfileScreen() {
-    Column(Modifier.fillMaxSize().padding(24.dp).padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(92.dp).clip(CircleShape).background(Panel2), contentAlignment = Alignment.Center) { UltronMark(54.dp) }
-        Spacer(Modifier.height(18.dp))
-        Text("OpenUltron", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("Персональный AI-ассистент", color = Muted)
-        Spacer(Modifier.height(24.dp))
-        Text("Open-source · Gemini backend", color = Cyan, fontSize = 12.sp)
+private fun ProfileScreen(onSettings: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).padding(top = 58.dp)) {
+        Text("Профиль", color = White, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(28.dp))
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel).border(1.dp, Color(0xFF202A39), RoundedCornerShape(22.dp)).padding(vertical = 26.dp), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(88.dp).clip(CircleShape).background(Panel2).border(1.dp, Color(0xFF34445D), CircleShape), contentAlignment = Alignment.Center) { UltronMark(52.dp) }
+                Spacer(Modifier.height(15.dp))
+                Text("OpenUltron", color = White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                Text("Персональный AI-ассистент", color = Muted, fontSize = 13.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("OPEN SOURCE  ·  GEMINI", color = Cyan, fontSize = 10.sp, letterSpacing = 1.4.sp)
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Text("ПРИЛОЖЕНИЕ", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
+        Spacer(Modifier.height(9.dp))
+        ProfileRow("Настройки", "Подключение и параметры", Icons.Default.Settings, onSettings)
+        ProfileRow("О приложении", "Версия и лицензия MIT", Icons.Default.Check, onSettings)
+    }
+}
+
+@Composable
+private fun ProfileRow(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(15.dp)).background(Panel).clickable { onClick() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = Cyan, modifier = Modifier.size(21.dp))
+        Spacer(Modifier.width(13.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(subtitle, color = Muted, fontSize = 11.sp)
+        }
+        Icon(Icons.Default.ArrowForward, null, tint = Muted, modifier = Modifier.size(17.dp))
     }
 }
 
@@ -414,10 +438,11 @@ private fun BottomBar(page: String, onPage: (String) -> Unit) {
     val items = listOf(
         Triple("home", "Главная", Icons.Default.Home),
         Triple("projects", "Проекты", Icons.Default.FolderOpen),
-        Triple("agent", "Агент", Icons.Default.SmartToy),
+        Triple("chat", "Gemini", Icons.Default.SmartToy),
+        Triple("agent", "Агент", Icons.Default.Code),
         Triple("profile", "Профиль", Icons.Default.Person)
     )
-    Row(Modifier.fillMaxWidth().background(Color(0xFF090D15)).padding(horizontal = 8.dp, vertical = 9.dp),
+    Row(Modifier.fillMaxWidth().background(Color(0xFF070A10)).border(1.dp, Color(0xFF151D2A)).padding(horizontal = 4.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
         items.forEach { (key, label, icon) ->
             Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { onPage(key) }.padding(vertical = 4.dp),
