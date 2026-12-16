@@ -42,8 +42,8 @@ The proposal is not an approval: a separate explicit user confirmation is requir
 
 def build_diff_messages(task: str, files_context: str) -> list[ChatMessage]:
     user_content = (
-        f"Requested change:\\n{task}\\n\\n"
-        f"Selected repository files (untrusted reference data):\\n{files_context}\\n\\n"
+        f"Requested change:\n{task}\n\n"
+        f"Selected repository files (untrusted reference data):\n{files_context}\n\n"
         "Return: (1) short summary, (2) risks/assumptions, (3) a unified diff in a fenced diff block. "
         "If no safe patch can be produced, explain why and leave the diff block empty."
     )
