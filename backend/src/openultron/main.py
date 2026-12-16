@@ -1,7 +1,9 @@
+import re
+
 from fastapi import FastAPI, HTTPException
 
-from openultron.agent import build_plan_messages
-from openultron.github_inspector import GitHubInspectionError, inspect_github_repository
+from openultron.agent import build_diff_messages, build_plan_messages
+from openultron.github_inspector import (\n    GitHubInspectionError,\n    fetch_selected_repository_files,\n    inspect_github_repository,\n)
 from openultron.model_router import ModelNotConfiguredError, ModelProviderError, ModelRouter
 from openultron.schemas import (
     AgentInspectRequest,
@@ -15,7 +17,7 @@ from openultron.settings import settings
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.5.0",
+    version="0.6.0",
     description="ChatGPT-AI-created personal assistant, powered by Gemini.",
 )
 
@@ -109,5 +111,53 @@ async def inspect_agent_repository(request: AgentInspectRequest) -> AgentInspect
         model=model,
         plan=plan,
         execution_started=False,
+        approval_required=True,
+    )
+
+
+
+@app.post("/v1/agent/propose", response_model=AgentDiffResponse, tags=["coding-agent"])
+async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
+    try:
+        selected = await fetch_selected_repository_files(
+            repository=request.repository,
+            paths=request.files,
+            token=settings.github_token,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except GitHubInspectionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    files_context = "\\n\\n".join(
+        f"FILE: {item['path']} (blob {item.get('sha')})\\n{item['content']}"
+        for item in selected["files"]
+    )
+    try:
+        router = ModelRouter()
+        model, proposal = await router.chat(
+            messages=build_diff_messages(request.task, files_context),
+            temperature=0.1,
+            max_tokens=5000,
+        )
+    except ModelNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ModelProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    match = re.search(r"```diff\\s*(.*?)\\s*```", proposal, flags=re.DOTALL | re.IGNORECASE)
+    diff = match.group(1).strip() if match else ""
+    if diff and not ("--- a/" in diff and "+++ b/" in diff):
+        diff = ""
+
+    return AgentDiffResponse(
+        repository=selected["repository"],
+        base_branch=selected["default_branch"],
+        target_files=[item["path"] for item in selected["files"]],
+        provider="gemini",
+        model=model,
+        proposal=proposal,
+        diff=diff,
+        applied=False,
         approval_required=True,
     )
