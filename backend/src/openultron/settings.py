@@ -6,9 +6,9 @@ class Settings(BaseSettings):
     app_env: str = "development"
     host: str = "0.0.0.0"
     port: int = 8000
-    model_base_url: str | None = None
+    model_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     model_api_key: str | None = None
-    model_name: str | None = None
+    model_name: str = "gemini-3.8-flash"
     model_timeout_seconds: float = 60.0
     model_max_tokens: int = 2048
     database_url: str | None = None
