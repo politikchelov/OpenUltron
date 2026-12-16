@@ -3,9 +3,15 @@ import re
 from fastapi import FastAPI, HTTPException
 
 from openultron.agent import build_diff_messages, build_plan_messages
-from openultron.github_inspector import (\n    GitHubInspectionError,\n    fetch_selected_repository_files,\n    inspect_github_repository,\n)
+from openultron.github_inspector import (
+    GitHubInspectionError,
+    fetch_selected_repository_files,
+    inspect_github_repository,
+)
 from openultron.model_router import ModelNotConfiguredError, ModelProviderError, ModelRouter
 from openultron.schemas import (
+    AgentDiffRequest,
+    AgentDiffResponse,
     AgentInspectRequest,
     AgentInspectResponse,
     AgentPlanRequest,
