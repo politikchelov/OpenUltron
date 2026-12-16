@@ -129,8 +129,8 @@ async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
     except GitHubInspectionError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    files_context = "\\n\\n".join(
-        f"FILE: {item['path']} (blob {item.get('sha')})\\n{item['content']}"
+    files_context = "\n\n".join(
+        f"FILE: {item['path']} (blob {item.get('sha')})\n{item['content']}"
         for item in selected["files"]
     )
     try:
@@ -145,7 +145,7 @@ async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
     except ModelProviderError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    match = re.search(r"```diff\\s*(.*?)\\s*```", proposal, flags=re.DOTALL | re.IGNORECASE)
+    match = re.search(r"```diff\s*(.*?)\s*```", proposal, flags=re.DOTALL | re.IGNORECASE)
     diff = match.group(1).strip() if match else ""
     if diff and not ("--- a/" in diff and "+++ b/" in diff):
         diff = ""
