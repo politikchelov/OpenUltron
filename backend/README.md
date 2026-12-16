@@ -1,21 +1,31 @@
 # OpenUltron backend
 
-## Requirements
-
-- Python 3.11+
-
 ## Run locally
 
-From the `backend/` directory:
+Requires Python 3.11+. From this directory:
 
 ```bash
 python -m venv .venv
-# Activate the virtual environment for your operating system.
 pip install -e ".[dev]"
 cp .env.example .env
+# Set MODEL_BASE_URL, MODEL_API_KEY, and MODEL_NAME in .env.
 uvicorn openultron.main:app --reload
 ```
 
-Open `/health` to check the service.
+## API
 
-Do not commit real API keys or database credentials.
+- `GET /health` — liveness check.
+- `POST /v1/chat` — chat with the configured OpenAI-compatible provider.
+
+Example body:
+
+```json
+{
+  "messages": [
+    {"role": "user", "content": "Explain Python decorators."}
+  ]
+}
+```
+
+The API key is read only from environment configuration. Never commit real keys.
+Provider errors are sanitized before being returned to clients.
