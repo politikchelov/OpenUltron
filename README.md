@@ -1,38 +1,42 @@
 # OpenUltron
 
-A hybrid, coding-first AI assistant inspired by the futuristic AI aesthetic of sci-fi — built as an original project.
+**A full ChatGPT-style AI assistant experience, powered by Gemini on the inside.** OpenUltron is designed as a personal Jarvis-like assistant: first on Android, with a desktop/PC companion planned next.
+
+It is an independent product with its own identity and interface; it is not an OpenAI or ChatGPT product.
 
 ## Vision
 
-OpenUltron combines a cloud-based AI core with a lightweight Android client planned for a later phase. The phone acts as a thin client; model inference and coding workloads run in the cloud.
+- **ChatGPT-style conversation:** natural chat, persistent project context, and a coding-focused assistant.
+- **Gemini brain:** Gemini is the initial cloud model provider behind the assistant.
+- **Jarvis-like control:** the Android app is planned to manage supported phone features through visible, permission-based integrations. A PC companion is planned for a later phase.
+- **Cloud-first hybrid:** demanding AI and coding work runs in the cloud, keeping the phone lightweight. Optional local capabilities may be added later.
 
 ## Core principles
 
-- **Hybrid brain:** provider-independent model adapter; Gemini is the initial cloud provider.
 - **Coding first:** inspect repositories, plan changes, propose diffs, run tests in isolated workspaces, and report results.
-- **Human approval:** never write files, run shell commands, deploy, or modify remote repositories without explicit approval.
-- **Project memory:** store project context and task history separately from model prompts.
+- **Human approval:** file writes, shell commands, deployments, remote repository changes, and consequential device actions require explicit approval.
+- **Privacy and control:** no covert monitoring, hidden control, or unrestricted device access.
 - **Secure by default:** secrets stay in environment variables; least-privilege tokens; isolated execution.
 
 ## Current status
 
-- FastAPI backend scaffold and health endpoint.
-- Chat API with Gemini configured through Google's OpenAI-compatible endpoint.
-- Environment-based model configuration; no API keys committed.
+- FastAPI backend and health endpoint.
+- Chat API configured for Gemini through Google's OpenAI-compatible endpoint.
+- Planning-only Coding Agent endpoint at `POST /v1/agent/plan`.
 - Request validation, sanitized provider errors, initial tests, and GitHub Actions CI workflow.
 - CI and live model calls still need to be run in a deployed environment.
 
-## Planned phases
+## Roadmap
 
-1. **Coding agent:** read-only repository inspection, planning, approval-gated diffs.
-2. **Memory and jobs:** PostgreSQL/Supabase and Redis.
-3. **Isolated execution:** disposable worker for tests and builds.
-4. **Cloud deployment:** Railway or another cloud host.
-5. **Android client:** polished mobile UI with cloud-first execution and optional local mode.
+1. **Coding Agent:** repository inspection, actionable plans, reviewable diffs, approval-gated edits.
+2. **Android assistant:** chat UI, voice interaction, and permission-based phone integrations.
+3. **PC companion:** desktop app and approved computer workflows.
+4. **Memory and jobs:** PostgreSQL/Supabase and Redis.
+5. **Isolated execution and cloud deployment:** safe workers for tests and builds.
 
 ## Repository layout
 
-- `backend/` — FastAPI service and model adapter.
+- `backend/` — FastAPI service, Gemini adapter, and agent planning.
 - `docs/` — architecture and security decisions.
 - `.github/workflows/` — automated checks.
 
