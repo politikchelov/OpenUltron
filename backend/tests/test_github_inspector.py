@@ -1,6 +1,9 @@
 import pytest
 
-from openultron.github_inspector import is_inspectable_path, validate_repository_name
+from openultron.github_inspector import (
+    is_inspectable_path,
+    validate_repository_name,
+)
 
 
 def test_validate_repository_name() -> None:
