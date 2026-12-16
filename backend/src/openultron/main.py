@@ -1,3 +1,4 @@
+import hmac
 import re
 
 from fastapi import FastAPI, HTTPException
@@ -180,6 +181,9 @@ async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
 
 @app.post("/v1/agent/apply", response_model=AgentApplyResponse, tags=["coding-agent"])
 async def apply_agent_change(request: AgentApplyRequest) -> AgentApplyResponse:
+    configured_token = settings.agent_approval_token
+    if not configured_token or not hmac.compare_digest(request.approval_token, configured_token):
+        raise HTTPException(status_code=403, detail="Agent approval authentication failed.")
     try:
         result = await apply_changes_as_pull_request(
             repository=request.repository,
