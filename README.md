@@ -24,7 +24,8 @@ OpenUltron is an independent personal AI assistant project with a Jarvis-like vi
 - Gemini chat integration configured.
 - Planning-only Coding Agent.
 - Read-only GitHub repository inspection endpoint at POST /v1/agent/inspect.
-- Code proposal endpoint at POST /v1/agent/propose. It reads selected files and generates a unified diff for review; it does not apply the patch.
+- Code proposal endpoint at POST /v1/agent/propose.
+- Approval-gated GitHub apply endpoint at POST /v1/agent/apply. It writes only to a new branch and opens a draft PR; it does not merge or run commands.
 - CI and live model calls still need to be verified in a deployed environment.
 
 ## Roadmap
