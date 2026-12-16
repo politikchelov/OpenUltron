@@ -18,3 +18,16 @@ class ChatResponse(BaseModel):
     provider: str
     model: str
     content: str
+
+
+class AgentPlanRequest(BaseModel):
+    task: str = Field(min_length=3, max_length=8_000)
+    project_context: str | None = Field(default=None, max_length=12_000)
+
+
+class AgentPlanResponse(BaseModel):
+    provider: str
+    model: str
+    plan: str
+    execution_started: bool = False
+    approval_required: bool = True
