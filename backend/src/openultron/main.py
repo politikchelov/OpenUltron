@@ -174,6 +174,7 @@ async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
         model=model,
         proposal=proposal,
         diff=diff,
+        base_shas={item['path']: item['sha'] for item in selected['files'] if item.get('sha')},
         applied=False,
         approval_required=True,
     )
