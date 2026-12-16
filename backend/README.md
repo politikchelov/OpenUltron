@@ -30,6 +30,7 @@ Optional GitHub integration:
 - POST /v1/agent/inspect — inspect repository metadata and a bounded set of source/docs files.
 - POST /v1/agent/propose — fetch up to five selected source files and ask Gemini for a reviewable unified diff.
 - POST /v1/agent/apply — apply explicitly approved full-file contents to a new branch and open a draft pull request.
+- POST /v1/agent/apply — apply explicitly approved full-file contents to a new branch and open a draft pull request.
 
 Example proposal body:
 
@@ -59,3 +60,5 @@ Example apply body (send only after reviewing the proposal and its base blob SHA
 ```
 
 The apply endpoint requires the exact confirmation phrase, validates safe source paths and expected blob SHAs, rechecks all files before writing, creates a separate branch, and opens a draft PR. It never writes to the default branch, merges, runs shell commands, or claims tests passed. A failed operation may leave an incomplete temporary branch; no PR is reported unless GitHub confirms its creation.
+
+The apply endpoint requires both the private approval token and the exact confirmation phrase `APPLY TO NEW BRANCH`. It checks expected file blob SHAs, writes only to a separate branch, and opens a draft PR. It never writes to the default branch, merges, or runs shell commands. A failed operation may leave an incomplete temporary branch.
