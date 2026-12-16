@@ -26,14 +26,17 @@ Optional GitHub integration:
 - GET /health — liveness check.
 - POST /v1/chat — chat with Gemini.
 - POST /v1/agent/plan — create a coding-task plan from supplied context.
-- POST /v1/agent/inspect — read repository metadata and a bounded set of source/docs files, then ask Gemini for an architecture review and next-step plan.
+- POST /v1/agent/inspect — inspect repository metadata and a bounded set of source/docs files.
+- POST /v1/agent/propose — fetch up to five selected source files and ask Gemini for a reviewable unified diff.
 
-Example inspect body:
+Example proposal body:
 
 ```json
 {
-  "repository": "owner/repository"
+  "repository": "owner/repository",
+  "task": "Add input validation to the profile endpoint",
+  "files": ["backend/src/routes/profile.py"]
 }
 ```
 
-Repository inspection is read-only. It skips environment files, secrets, dependency folders, and GitHub workflow files; limits the number and size of files; and never writes to GitHub. Planning does not edit files, run commands, or deploy. Those capabilities require later milestones and explicit approval.
+The proposal endpoint is read-only. It returns the model explanation and extracts a unified diff only when the patch headers target the selected files. The response always has applied=false and approval_required=true. It does not write to GitHub, run commands, or test the patch. Applying a patch is a separate future milestone requiring explicit confirmation.
