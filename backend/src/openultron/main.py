@@ -8,8 +8,11 @@ from openultron.github_inspector import (
     fetch_selected_repository_files,
     inspect_github_repository,
 )
+from openultron.github_writer import GitHubWriteError, apply_changes_as_pull_request
 from openultron.model_router import ModelNotConfiguredError, ModelProviderError, ModelRouter
 from openultron.schemas import (
+    AgentApplyRequest,
+    AgentApplyResponse,
     AgentDiffRequest,
     AgentDiffResponse,
     AgentInspectRequest,
@@ -23,7 +26,7 @@ from openultron.settings import settings
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.6.0",
+    version="0.7.0",
     description="ChatGPT-AI-created personal assistant, powered by Gemini.",
 )
 
@@ -121,7 +124,6 @@ async def inspect_agent_repository(request: AgentInspectRequest) -> AgentInspect
     )
 
 
-
 @app.post("/v1/agent/propose", response_model=AgentDiffResponse, tags=["coding-agent"])
 async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
     try:
@@ -174,3 +176,21 @@ async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
         applied=False,
         approval_required=True,
     )
+
+
+@app.post("/v1/agent/apply", response_model=AgentApplyResponse, tags=["coding-agent"])
+async def apply_agent_change(request: AgentApplyRequest) -> AgentApplyResponse:
+    try:
+        result = await apply_changes_as_pull_request(
+            repository=request.repository,
+            base_branch=request.base_branch,
+            changes=[item.model_dump() for item in request.changes],
+            confirmation=request.confirmation,
+            token=settings.github_token,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except GitHubWriteError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return AgentApplyResponse(**result)
