@@ -12,12 +12,47 @@ class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=40)
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     max_tokens: int | None = Field(default=None, ge=1, le=8192)
+    use_memory: bool = True
 
 
 class ChatResponse(BaseModel):
     provider: str
     model: str
     content: str
+
+
+class MemorySaveRequest(BaseModel):
+    key: str = Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_.-]+$")
+    value: str = Field(min_length=1, max_length=2_000)
+
+
+class MemoryItemResponse(BaseModel):
+    key: str
+    value: str
+    updated_at: str
+
+
+class VoiceSpeakRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=5_000)
+    voice: str | None = Field(default=None, min_length=1, max_length=80)
+
+
+class VoiceTranscribeRequest(BaseModel):
+    audio_base64: str = Field(min_length=4, max_length=24_000_000)
+    mime_type: Literal[
+        "audio/wav",
+        "audio/mpeg",
+        "audio/mp3",
+        "audio/ogg",
+        "audio/flac",
+        "audio/webm",
+        "audio/mp4",
+        "audio/aac",
+    ]
+
+
+class VoiceTranscribeResponse(BaseModel):
+    transcript: str
 
 
 class AgentPlanRequest(BaseModel):
