@@ -1,4 +1,4 @@
-from openultron.schemas import ChatMessage
+from openultron.schemas import ChatMessage  # noqa: I001
 
 
 SYSTEM_PROMPT = """You are OpenUltron, a coding-first AI assistant.
