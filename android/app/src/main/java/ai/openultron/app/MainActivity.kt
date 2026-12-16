@@ -104,44 +104,46 @@ private fun UltronApp(onSpeak: (String) -> Unit) {
     )) {
         Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF080D18), Ink, Color(0xFF07090E))))) {
             Column(Modifier.fillMaxSize()) {
-                if (showSettings) {
-                    SettingsScreen(server, { server = it }, { showSettings = false })
-                } else {
-                    when (page) {
-                        "home" -> HomeScreen(projects, onNew = { newProject = true }, onProject = { page = "chat" }, onAgent = { page = "agent" })
-                        "projects" -> ProjectsScreen(projects, onProject = { page = "chat" }, onNew = { newProject = true })
-                        "chat" -> ChatScreen(history, draft, { draft = it }, busy, error, useMemory,
-                            { useMemory = it }, onSpeak, onVoice = {
-                                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
-                                }
-                                runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Голосовой ввод недоступен" }
-                            }, onSend = {
-                                val prompt = draft.trim()
-                                if (prompt.isNotBlank() && !busy) {
-                                    draft = ""; history.add(ChatLine("user", prompt)); busy = true; error = null
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    if (showSettings) {
+                        SettingsScreen(server, { server = it }, { showSettings = false })
+                    } else {
+                        when (page) {
+                            "home" -> HomeScreen(projects, onNew = { newProject = true }, onProject = { page = "chat" }, onAgent = { page = "agent" })
+                            "projects" -> ProjectsScreen(projects, onProject = { page = "chat" }, onNew = { newProject = true })
+                            "chat" -> ChatScreen(history, draft, { draft = it }, busy, error, useMemory,
+                                { useMemory = it }, onSpeak, onVoice = {
+                                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+                                    }
+                                    runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Голосовой ввод недоступен" }
+                                }, onSend = {
+                                    val prompt = draft.trim()
+                                    if (prompt.isNotBlank() && !busy) {
+                                        draft = ""; history.add(ChatLine("user", prompt)); busy = true; error = null
+                                        scope.launch {
+                                            try { history.add(ChatLine("assistant", api.chat(history.map { it.role to it.text }, useMemory))) }
+                                            catch (e: Exception) { error = e.message ?: "Нет соединения с backend" }
+                                            finally { busy = false }
+                                        }
+                                    }
+                                })
+                            "agent" -> AgentScreen(task, { task = it }, busy, toolResult, error, onRun = {
+                                if (task.isNotBlank() && !busy) {
+                                    busy = true; error = null; toolResult = null
                                     scope.launch {
-                                        try { history.add(ChatLine("assistant", api.chat(history.map { it.role to it.text }, useMemory))) }
+                                        try { toolResult = api.plan(task) }
                                         catch (e: Exception) { error = e.message ?: "Нет соединения с backend" }
                                         finally { busy = false }
                                     }
                                 }
                             })
-                        "agent" -> AgentScreen(task, { task = it }, busy, toolResult, error, onRun = {
-                            if (task.isNotBlank() && !busy) {
-                                busy = true; error = null; toolResult = null
-                                scope.launch {
-                                    try { toolResult = api.plan(task) }
-                                    catch (e: Exception) { error = e.message ?: "Нет соединения с backend" }
-                                    finally { busy = false }
-                                }
-                            }
-                        })
-                        else -> ProfileScreen(onSettings = { showSettings = true })
+                            else -> ProfileScreen(onSettings = { showSettings = true })
+                        }
                     }
                 }
-                if (!showSettings) BottomBar(page, { page = it })
+                BottomBar(page, { key -> showSettings = false; page = key })
             }
             if (newProject) {
                 AlertDialog(
@@ -417,19 +419,53 @@ private fun ProfileRow(title: String, subtitle: String, icon: androidx.compose.u
 
 @Composable
 private fun SettingsScreen(server: String, onServer: (String) -> Unit, onDone: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(22.dp).padding(top = 55.dp)) {
+    var showKeyHelp by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).padding(top = 34.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onDone) { Icon(Icons.Default.ArrowBack, null, tint = White) }
-            Text("Настройки", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(6.dp))
+            Column {
+                Text("Настройки", color = White, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+                Text("Подключение и параметры", color = Muted, fontSize = 12.sp)
+            }
         }
         Spacer(Modifier.height(24.dp))
-        Text("Подключение к серверу", color = White, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(value = server, onValueChange = onServer, modifier = Modifier.fillMaxWidth(), label = { Text("Backend URL") })
-        Spacer(Modifier.height(8.dp))
-        Text("Эмулятор: http://10.0.2.2:8000\nТелефон: IP компьютера в одной Wi-Fi сети", color = Muted, fontSize = 12.sp)
-        Spacer(Modifier.height(20.dp))
-        Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Готово") }
+        Text("ПОДКЛЮЧЕНИЕ", color = Cyan, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(10.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel).border(1.dp, Color(0xFF202A39), RoundedCornerShape(18.dp)).padding(16.dp)) {
+            Text("Адрес OpenUltron Backend", color = White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(value = server, onValueChange = onServer, modifier = Modifier.fillMaxWidth(),
+                singleLine = true, label = { Text("Backend URL") }, placeholder = { Text("https://your-server.com") })
+            Spacer(Modifier.height(8.dp))
+            Text("Эмулятор: http://10.0.2.2:8000\nТелефон: IP компьютера в той же Wi-Fi сети. Для удалённого сервера используй HTTPS.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+        }
+        Spacer(Modifier.height(18.dp))
+        Text("МОДЕЛЬ И API", color = Cyan, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(10.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel).border(1.dp, Color(0xFF202A39), RoundedCornerShape(18.dp)).padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Gemini API", color = White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text("Провайдер модели на сервере", color = Muted, fontSize = 11.sp)
+                }
+                Text("GEMINI", color = Cyan, fontSize = 10.sp, letterSpacing = 1.sp)
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("API-ключ и модель задаются в конфигурации backend:", color = Muted, fontSize = 12.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("MODEL_BASE_URL\nMODEL_API_KEY\nMODEL_NAME", color = White, fontSize = 12.sp, lineHeight = 19.sp,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Panel2).padding(12.dp))
+            TextButton(onClick = { showKeyHelp = !showKeyHelp }) {
+                Text(if (showKeyHelp) "Скрыть инструкцию" else "Как добавить API-ключ?", color = Cyan)
+            }
+            if (showKeyHelp) {
+                Text("Открой настройки backend-хостинга и добавь MODEL_API_KEY как Secret/Environment Variable. Не вставляй секретный ключ в публичный код или GitHub. После сохранения перезапусти backend.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) { Text("Сохранить и вернуться") }
+        Spacer(Modifier.height(10.dp))
     }
 }
 
