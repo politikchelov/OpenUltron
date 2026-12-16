@@ -49,3 +49,21 @@ class AgentInspectResponse(BaseModel):
     plan: str
     execution_started: bool = False
     approval_required: bool = True
+
+
+class AgentDiffRequest(BaseModel):
+    repository: str = Field(min_length=3, max_length=201)
+    task: str = Field(min_length=3, max_length=8_000)
+    files: list[str] = Field(min_length=1, max_length=5)
+
+
+class AgentDiffResponse(BaseModel):
+    repository: str
+    base_branch: str
+    target_files: list[str]
+    provider: str
+    model: str
+    proposal: str
+    diff: str
+    applied: bool = False
+    approval_required: bool = True
