@@ -31,3 +31,21 @@ class AgentPlanResponse(BaseModel):
     plan: str
     execution_started: bool = False
     approval_required: bool = True
+
+
+class AgentInspectRequest(BaseModel):
+    repository: str = Field(min_length=3, max_length=201)
+
+
+class AgentInspectResponse(BaseModel):
+    repository: str
+    default_branch: str
+    description: str | None = None
+    private: bool
+    files_inspected: int
+    project_context: str
+    provider: str
+    model: str
+    plan: str
+    execution_started: bool = False
+    approval_required: bool = True
