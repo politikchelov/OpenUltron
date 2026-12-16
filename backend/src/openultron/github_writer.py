@@ -6,7 +6,6 @@ from typing import Any
 import httpx
 
 from openultron.github_inspector import (
-    GitHubInspectionError,
     is_inspectable_path,
     validate_repository_name,
 )
@@ -27,7 +26,7 @@ def validate_approved_changes(changes: list[dict[str, Any]], confirmation: str) 
     seen: set[str] = set()
     for change in changes:
         path = change.get("path", "").strip().lstrip("/")
-        if not path or "\\\\" in path or ".." in path.split("/") or not is_inspectable_path(path):
+        if not path or chr(92) in path or ".." in path.split("/") or not is_inspectable_path(path):
             raise ValueError(f"File path is not allowed: {path or '(empty)'}")
         if path in seen:
             raise ValueError(f"Duplicate file path: {path}")
