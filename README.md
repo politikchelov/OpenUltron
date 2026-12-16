@@ -8,34 +8,32 @@ OpenUltron combines a cloud-based AI core with a lightweight Android client plan
 
 ## Core principles
 
-- **Hybrid brain:** provider-independent model adapter; switch between hosted and local-compatible model endpoints.
+- **Hybrid brain:** provider-independent model adapter; Gemini is the initial cloud provider.
 - **Coding first:** inspect repositories, plan changes, propose diffs, run tests in isolated workspaces, and report results.
 - **Human approval:** never write files, run shell commands, deploy, or modify remote repositories without explicit approval.
 - **Project memory:** store project context and task history separately from model prompts.
 - **Secure by default:** secrets stay in environment variables; least-privilege tokens; isolated execution.
 
-## Planned architecture
+## Current status
 
-- `backend/` — FastAPI service and API layer.
-- `core/` — orchestration, model routing, task state.
-- `memory/` — project memory and retrieval.
-- `integrations/` — GitHub and provider adapters.
-- `workers/` — isolated coding and test jobs.
-- `android/` — future lightweight mobile client.
+- FastAPI backend scaffold and health endpoint.
+- Chat API with Gemini configured through Google's OpenAI-compatible endpoint.
+- Environment-based model configuration; no API keys committed.
+- Request validation, sanitized provider errors, initial tests, and GitHub Actions CI workflow.
+- CI and live model calls still need to be run in a deployed environment.
 
-## Development status
+## Planned phases
 
-**Phase 0 — foundation:** repository and architecture.
-**Phase 1 — cloud core:** API, model adapter, health endpoint, configuration.
-**Phase 2 — coding agent:** read-only repository inspection, plans, approval-gated changes.
-**Phase 3 — memory and queues:** PostgreSQL/Supabase and Redis.
-**Phase 4 — deployment:** Railway or another cloud host.
-**Phase 5 — Android local/hybrid client.**
+1. **Coding agent:** read-only repository inspection, planning, approval-gated diffs.
+2. **Memory and jobs:** PostgreSQL/Supabase and Redis.
+3. **Isolated execution:** disposable worker for tests and builds.
+4. **Cloud deployment:** Railway or another cloud host.
+5. **Android client:** polished mobile UI with cloud-first execution and optional local mode.
 
-## Quick start
+## Repository layout
 
-The backend scaffold is being prepared. See `backend/README.md` for setup instructions once the first API slice is in place.
+- `backend/` — FastAPI service and model adapter.
+- `docs/` — architecture and security decisions.
+- `.github/workflows/` — automated checks.
 
-## License
-
-License to be selected before public distribution.
+See `backend/README.md` for setup.
