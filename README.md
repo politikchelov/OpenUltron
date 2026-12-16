@@ -13,7 +13,7 @@ OpenUltron is an independent personal AI assistant project with a Jarvis-like vi
 
 ## Core principles
 
-- Coding first: inspect repositories, plan changes, propose reviewable diffs, and later run tests in isolated workspaces.
+- Coding first: inspect repositories, plan changes, and generate reviewable code diffs.
 - Human approval: file writes, shell commands, deployments, remote repository changes, and consequential device actions require explicit approval.
 - Privacy and control: no covert monitoring or hidden device control.
 - Secure by default: secrets stay in environment variables; use least-privilege tokens and isolated execution.
@@ -24,12 +24,12 @@ OpenUltron is an independent personal AI assistant project with a Jarvis-like vi
 - Gemini chat integration configured.
 - Planning-only Coding Agent.
 - Read-only GitHub repository inspection endpoint at POST /v1/agent/inspect.
-- Repository inspection skips secrets and dependency folders, and limits files and context size.
+- Code proposal endpoint at POST /v1/agent/propose. It reads selected files and generates a unified diff for review; it does not apply the patch.
 - CI and live model calls still need to be verified in a deployed environment.
 
 ## Roadmap
 
-1. Coding Agent: repository inspection, actionable plans, reviewable diffs, approval-gated edits.
+1. Coding Agent: repository inspection, reviewable diffs, approval-gated patch application, isolated test execution.
 2. Android assistant: chat UI, voice interaction, and permission-based phone integrations.
 3. PC companion: desktop app and approved computer workflows.
 4. Memory and jobs: PostgreSQL/Supabase and Redis.
