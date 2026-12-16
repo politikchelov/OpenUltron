@@ -17,7 +17,8 @@ Gemini is configured by default through Google's OpenAI-compatible API:
 - Default model: gemini-3.8-flash
 
 Optional GitHub integration:
-- Set GITHUB_TOKEN to a fine-grained token with read-only access to selected repositories.
+- Read-only endpoints need a fine-grained token with repository Contents: Read access for private repositories.
+- The apply endpoint needs Contents: Read and write plus Pull requests: Read and write.
 - Public repositories can be inspected without a token, subject to GitHub rate limits.
 - Never commit real API keys or tokens.
 
@@ -28,6 +29,7 @@ Optional GitHub integration:
 - POST /v1/agent/plan — create a coding-task plan from supplied context.
 - POST /v1/agent/inspect — inspect repository metadata and a bounded set of source/docs files.
 - POST /v1/agent/propose — fetch up to five selected source files and ask Gemini for a reviewable unified diff.
+- POST /v1/agent/apply — apply explicitly approved full-file contents to a new branch and open a draft pull request.
 
 Example proposal body:
 
@@ -39,4 +41,21 @@ Example proposal body:
 }
 ```
 
-The proposal endpoint is read-only. It returns the model explanation and extracts a unified diff only when the patch headers target the selected files. The response always has applied=false and approval_required=true. It does not write to GitHub, run commands, or test the patch. Applying a patch is a separate future milestone requiring explicit confirmation.
+Example apply body (send only after reviewing the proposal and its base blob SHAs):
+
+```json
+{
+  "repository": "owner/repository",
+  "base_branch": "main",
+  "confirmation": "APPLY TO NEW BRANCH",
+  "changes": [
+    {
+      "path": "backend/src/routes/profile.py",
+      "base_sha": "the-40-character-blob-sha-from-the-proposal-stage",
+      "content": "complete reviewed replacement file content"
+    }
+  ]
+}
+```
+
+The apply endpoint requires the exact confirmation phrase, validates safe source paths and expected blob SHAs, rechecks all files before writing, creates a separate branch, and opens a draft PR. It never writes to the default branch, merges, runs shell commands, or claims tests passed. A failed operation may leave an incomplete temporary branch; no PR is reported unless GitHub confirms its creation.
