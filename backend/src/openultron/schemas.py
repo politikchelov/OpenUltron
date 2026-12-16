@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class ChatMessage(BaseModel):
@@ -67,3 +67,26 @@ class AgentDiffResponse(BaseModel):
     diff: str
     applied: bool = False
     approval_required: bool = True
+
+
+class ApprovedFileChange(BaseModel):
+    path: str = Field(min_length=1, max_length=500)
+    base_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
+    content: str = Field(max_length=100_000)
+
+
+class AgentApplyRequest(BaseModel):
+    repository: str = Field(min_length=3, max_length=201)
+    base_branch: str = Field(min_length=1, max_length=200)
+    confirmation: str = Field(min_length=1, max_length=64)
+    changes: list[ApprovedFileChange] = Field(min_length=1, max_length=5)
+
+
+class AgentApplyResponse(BaseModel):
+    repository: str
+    branch: str
+    pull_request_number: int
+    pull_request_url: str
+    state: str
+    merged: bool = False
+    changed_files: int
