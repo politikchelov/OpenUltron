@@ -20,6 +20,7 @@ Gemini is configured by default through Google's OpenAI-compatible API:
 
 - `GET /health` — liveness check.
 - `POST /v1/chat` — chat with Gemini.
+- `POST /v1/agent/plan` — create a coding-task plan. This endpoint is planning-only; it does not inspect repositories, edit files, run commands, or deploy.
 
 Example body:
 
