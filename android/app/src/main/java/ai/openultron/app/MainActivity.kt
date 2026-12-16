@@ -42,6 +42,9 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -76,7 +79,9 @@ private data class Project(val name: String, val subtitle: String, val symbol: S
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UltronApp(onSpeak: (String) -> Unit) {
-    var server by remember { mutableStateOf("http://10.0.2.2:8000") }
+    val appContext = LocalContext.current
+    val preferences = remember { appContext.getSharedPreferences("openultron_settings", android.content.Context.MODE_PRIVATE) }
+    var server by remember { mutableStateOf(preferences.getString("backend_url", "http://10.0.2.2:8000") ?: "http://10.0.2.2:8000") }
     var draft by remember { mutableStateOf("") }
     var task by remember { mutableStateOf("") }
     var useMemory by remember { mutableStateOf(true) }
@@ -106,7 +111,7 @@ private fun UltronApp(onSpeak: (String) -> Unit) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     if (showSettings) {
-                        SettingsScreen(server, { server = it }, { showSettings = false })
+                        SettingsScreen(server, { value -> server = value; preferences.edit().putString("backend_url", value.trim()).apply() }, { showSettings = false })
                     } else {
                         when (page) {
                             "home" -> HomeScreen(projects, onNew = { newProject = true }, onProject = { page = "chat" }, onAgent = { page = "agent" })
@@ -420,7 +425,7 @@ private fun ProfileRow(title: String, subtitle: String, icon: androidx.compose.u
 @Composable
 private fun SettingsScreen(server: String, onServer: (String) -> Unit, onDone: () -> Unit) {
     var showKeyHelp by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).padding(top = 34.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 34.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onDone) { Icon(Icons.Default.ArrowBack, null, tint = White) }
             Spacer(Modifier.width(6.dp))
@@ -463,7 +468,7 @@ private fun SettingsScreen(server: String, onServer: (String) -> Unit, onDone: (
                 Text("Открой настройки backend-хостинга и добавь MODEL_API_KEY как Secret/Environment Variable. Не вставляй секретный ключ в публичный код или GitHub. После сохранения перезапусти backend.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(18.dp))
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)) { Text("Сохранить и вернуться") }
         Spacer(Modifier.height(10.dp))
     }
