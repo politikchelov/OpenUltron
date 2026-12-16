@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     agent_approval_token: str | None = None
     database_url: str | None = None
     redis_url: str | None = None
+    memory_db_path: str = "./data/openultron-memory.sqlite3"
+    voice_tts_model: str = "gemini-3.8-flash-tts"
+    voice_transcription_model: str = "gemini-transcribe-1"
+    voice_name: str = "Kore"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
