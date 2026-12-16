@@ -6,7 +6,7 @@ from openultron.settings import settings
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
+    version="0.3.0",
     description="Hybrid, coding-first AI assistant API.",
 )
 
@@ -30,4 +30,4 @@ async def chat(request: ChatRequest) -> ChatResponse:
     except ModelProviderError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    return ChatResponse(provider="openai-compatible", model=model, content=content)
+    return ChatResponse(provider="gemini", model=model, content=content)
