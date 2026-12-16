@@ -132,7 +132,7 @@ async def fetch_selected_repository_files(
     clean_paths = []
     for path in paths:
         normalized = path.strip().lstrip("/")
-        if not normalized or normalized.startswith("../") or "/../" in normalized:
+        if not normalized or "\\" in normalized or normalized.startswith("../") or "/../" in normalized:
             raise ValueError("Invalid repository file path.")
         if not is_inspectable_path(normalized):
             raise ValueError(f"File type or path is not allowed for inspection: {normalized}")
