@@ -8,21 +8,25 @@ Requires Python 3.11+. From this directory:
 python -m venv .venv
 pip install -e ".[dev]"
 cp .env.example .env
-# Set MODEL_BASE_URL, MODEL_API_KEY, and MODEL_NAME in .env.
+# Paste your Gemini API key into MODEL_API_KEY in .env.
 uvicorn openultron.main:app --reload
 ```
+
+Gemini is configured by default through Google's OpenAI-compatible API:
+- Base URL: `https://generativelanguage.googleapis.com/v1beta/openai`
+- Default model: `gemini-3.8-flash`
 
 ## API
 
 - `GET /health` — liveness check.
-- `POST /v1/chat` — chat with the configured OpenAI-compatible provider.
+- `POST /v1/chat` — chat with Gemini.
 
 Example body:
 
 ```json
 {
   "messages": [
-    {"role": "user", "content": "Explain Python decorators."}
+    { "role": "user", "content": "Explain Python decorators." }
   ]
 }
 ```
