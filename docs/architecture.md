@@ -2,13 +2,13 @@
 
 ## Runtime flow
 
-1. Client submits a task to the API.
-2. Core validates the request and loads only the relevant project context.
-3. Model router selects a configured model provider.
-4. Agent produces a plan and proposed actions.
+1. Client submits a chat or coding task to the API.
+2. Core validates the request and loads only relevant project context.
+3. Model router sends the request to the configured provider (Gemini initially).
+4. Coding agent inspects repository context and produces a plan.
 5. Approval gate pauses before any write, shell command, deployment, or remote mutation.
 6. Approved jobs run in an isolated worker workspace.
-7. Results, test output, and diffs are returned to the client.
+7. Results, test output, and reviewable diffs are returned to the client.
 8. Memory stores durable project facts and task summaries.
 
 ## Components
