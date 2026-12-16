@@ -65,6 +65,7 @@ class AgentDiffResponse(BaseModel):
     model: str
     proposal: str
     diff: str
+    base_shas: dict[str, str] = Field(default_factory=dict)
     applied: bool = False
     approval_required: bool = True
 
