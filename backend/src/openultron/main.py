@@ -154,8 +154,8 @@ async def propose_agent_change(request: AgentDiffRequest) -> AgentDiffResponse:
     match = re.search(r"```diff\s*(.*?)\s*```", proposal, flags=re.DOTALL | re.IGNORECASE)
     diff = match.group(1).strip() if match else ""
     if diff:
-        diff_paths = re.findall(r"^(?:--- a/|\\+\\+\\+ b/)(.+)$", diff, flags=re.MULTILINE)
-        allowed_paths = set(request.files)
+        diff_paths = re.findall(r"^(?:--- a/|\+\+\+ b/)(.+)$", diff, flags=re.MULTILINE)
+        allowed_paths = {item["path"] for item in selected["files"]}
         if (
             not ("--- a/" in diff and "+++ b/" in diff)
             or not diff_paths
