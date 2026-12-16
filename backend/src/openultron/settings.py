@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     model_timeout_seconds: float = 60.0
     model_max_tokens: int = 2048
     github_token: str | None = None
+    agent_approval_token: str | None = None
     database_url: str | None = None
     redis_url: str | None = None
 
