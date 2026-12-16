@@ -30,7 +30,6 @@ Optional GitHub integration:
 - POST /v1/agent/inspect — inspect repository metadata and a bounded set of source/docs files.
 - POST /v1/agent/propose — fetch up to five selected source files and ask Gemini for a reviewable unified diff.
 - POST /v1/agent/apply — apply explicitly approved full-file contents to a new branch and open a draft pull request.
-- POST /v1/agent/apply — apply explicitly approved full-file contents to a new branch and open a draft pull request.
 
 Example proposal body:
 
@@ -48,6 +47,7 @@ Example apply body (send only after reviewing the proposal and its base blob SHA
 {
   "repository": "owner/repository",
   "base_branch": "main",
+  "approval_token": "your-private-AGENT_APPROVAL_TOKEN",
   "confirmation": "APPLY TO NEW BRANCH",
   "changes": [
     {
