@@ -1,8 +1,11 @@
 from fastapi import FastAPI, HTTPException
 
 from openultron.agent import build_plan_messages
+from openultron.github_inspector import GitHubInspectionError, inspect_github_repository
 from openultron.model_router import ModelNotConfiguredError, ModelProviderError, ModelRouter
 from openultron.schemas import (
+    AgentInspectRequest,
+    AgentInspectResponse,
     AgentPlanRequest,
     AgentPlanResponse,
     ChatRequest,
@@ -12,8 +15,8 @@ from openultron.settings import settings
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.4.0",
-    description="ChatGPT-style assistant experience powered by Gemini, with a coding-first agent.",
+    version="0.5.0",
+    description="ChatGPT-AI-created personal assistant, powered by Gemini.",
 )
 
 
@@ -54,6 +57,54 @@ async def plan_agent_task(request: AgentPlanRequest) -> AgentPlanResponse:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     return AgentPlanResponse(
+        provider="gemini",
+        model=model,
+        plan=plan,
+        execution_started=False,
+        approval_required=True,
+    )
+
+
+@app.post("/v1/agent/inspect", response_model=AgentInspectResponse, tags=["coding-agent"])
+async def inspect_agent_repository(request: AgentInspectRequest) -> AgentInspectResponse:
+    try:
+        inspection = await inspect_github_repository(
+            repository=request.repository,
+            token=settings.github_token,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except GitHubInspectionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    project_context = "\n\n".join(
+        f"FILE: {item['path']}\n{item['content']}"
+        for item in inspection["files"]
+    )
+    task = (
+        "Inspect this repository and explain its architecture, identify the most important "
+        "implementation opportunities, and recommend the next safe coding milestone. "
+        "Do not claim to change files or run tests."
+    )
+    try:
+        router = ModelRouter()
+        model, plan = await router.chat(
+            messages=build_plan_messages(task, project_context),
+            temperature=0.2,
+            max_tokens=2200,
+        )
+    except ModelNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ModelProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return AgentInspectResponse(
+        repository=inspection["repository"],
+        default_branch=inspection["default_branch"],
+        description=inspection["description"],
+        private=inspection["private"],
+        files_inspected=inspection["files_inspected"],
+        project_context=project_context,
         provider="gemini",
         model=model,
         plan=plan,
