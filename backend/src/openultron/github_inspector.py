@@ -117,3 +117,70 @@ async def inspect_github_repository(
         "files_inspected": len(selected),
         "files": selected,
     }
+
+
+async def fetch_selected_repository_files(
+    repository: str,
+    paths: list[str],
+    token: str | None = None,
+    max_files: int = 5,
+    max_total_chars: int = 24_000,
+) -> dict[str, Any]:
+    repository = validate_repository_name(repository)
+    if not paths or len(paths) > max_files:
+        raise ValueError(f"Select between 1 and {max_files} files.")
+    clean_paths = []
+    for path in paths:
+        normalized = path.strip().lstrip("/")
+        if not normalized or normalized.startswith("../") or "/../" in normalized:
+            raise ValueError("Invalid repository file path.")
+        if not is_inspectable_path(normalized):
+            raise ValueError(f"File type or path is not allowed for inspection: {normalized}")
+        if normalized not in clean_paths:
+            clean_paths.append(normalized)
+
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    files = []
+    remaining = max_total_chars
+    async with httpx.AsyncClient(
+        base_url="https://api.github.com", headers=headers, timeout=20.0, follow_redirects=False
+    ) as client:
+        try:
+            repo_response = await client.get(f"/repos/{repository}")
+            repo_response.raise_for_status()
+            metadata = repo_response.json()
+            branch = metadata["default_branch"]
+            for path in clean_paths:
+                response = await client.get(
+                    f"/repos/{repository}/contents/{path}", params={"ref": branch}
+                )
+                response.raise_for_status()
+                payload = response.json()
+                if payload.get("type") != "file" or int(payload.get("size") or 0) > 24_000:
+                    raise GitHubInspectionError(f"File cannot be safely inspected: {path}")
+                source = _decode_content(payload)
+                if not source:
+                    raise GitHubInspectionError(f"File content was unavailable: {path}")
+                source = source[:min(12_000, remaining)]
+                files.append({"path": path, "content": source, "sha": payload.get("sha")})
+                remaining -= len(source)
+                if remaining <= 0:
+                    break
+        except (httpx.HTTPError, KeyError, ValueError) as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if status == 404:
+                raise GitHubInspectionError("Repository or selected file was not found, or access is not permitted.") from exc
+            if status in (401, 403):
+                raise GitHubInspectionError("GitHub access denied. Check repository permissions and rate limits.") from exc
+            if isinstance(exc, GitHubInspectionError):
+                raise
+            raise GitHubInspectionError("GitHub could not retrieve the selected files.") from exc
+
+    return {
+        "repository": repository,
+        "default_branch": branch,
+        "files": files,
+    }
