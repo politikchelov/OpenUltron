@@ -78,6 +78,7 @@ class ApprovedFileChange(BaseModel):
 class AgentApplyRequest(BaseModel):
     repository: str = Field(min_length=3, max_length=201)
     base_branch: str = Field(min_length=1, max_length=200)
+    approval_token: str = Field(min_length=16, max_length=256)
     confirmation: str = Field(min_length=1, max_length=64)
     changes: list[ApprovedFileChange] = Field(min_length=1, max_length=5)
 
